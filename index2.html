@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Análisis de Laboratorio de Guiones 2022-2025</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        margin: 0;
+        font-family: "Playfair Display", serif;
+        background: #f3f1e9;
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        color: #f0f0f0;
+      }
+
+      .bg-layer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-size: cover;
+        background-position: center;
+        z-index: -1;
+        opacity: 0;
+        transition: opacity 1s ease-in-out;
+        pointer-events: none;
+      }
+
+      .section {
+        position: relative;
+        height: 100vh;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+      #chart {
+        position: sticky;
+        top: 0;
+        width: 100%;
+        height: 100vh;
+        background: transparent;
+        z-index: 0;
+      }
+      svg {
+        width: 100%;
+        height: 100%;
+      }
+      .tooltip {
+        position: fixed;
+        padding: 5px 10px;
+        background: #f3f1e9;
+        color: #2b2a2a;
+        border-radius: 3px;
+        pointer-events: none;
+        font-size: 12px;
+        opacity: 0;
+        transition: opacity 0.2s;
+        white-space: nowrap;
+        z-index: 10;
+      }
+      .section-content {
+        position: relative;
+        z-index: 1;
+        background: #f3f1e9;
+        padding: 20px;
+        max-width: 600px;
+        border-radius: 4px;
+        box-shadow: 0 2px 6px #f3f1e9;
+        pointer-events: none;
+      }
+      .section-content h1 {
+        pointer-events: auto;
+        font-size: 40px;
+        font-family: "Playfair Display", serif;
+        margin: 0 0 10px;
+        color: #9a4817;
+      }
+      .section-content p {
+        pointer-events: auto;
+        font-family: "Quicksand", sans-serif;
+        margin: 0 0 10px;
+        color: #555555;
+      }
+      .cluster-label div {
+        background: rgba(0, 0, 0, 0.8);
+        color: #f0f0f0;
+        padding: 4px;
+        font-size: 12px;
+        text-align: center;
+        border-radius: 4px;
+        box-sizing: border-box;
+        overflow-wrap: break-word;
+      }
+      circle {
+        fill: #4db8ff;
+        stroke: #ddd;
+        stroke-width: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="bgLayer" class="bg-layer"></div>
+    <div id="chart"></div>
+    <div class="tooltip" id="tooltip"></div>
+
+    <section class="section" data-step="0">
+      <div class="section-content">
+        <h1>Introducción</h1>
+        <p>
+          Este especial web presenta una nueva exploración del Laboratorio de
+          Guion del Centro Ático de la Universidad Javeriana, centrado en los
+          240 guiones creados entre 2022 y 2025. Utilizando inteligencia
+          artificial, se procesaron los datos para identificar patrones
+          temáticos, intereses narrativos y perfiles académicos de los
+          participantes. Este trabajo se inscribe en el marco del proyecto
+          “Nuevas Interfaces”, que propone metodologías de análisis narrativo
+          desde las humanidades digitales.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" data-step="1">
+      <div class="section-content">
+        <h1>
+          ¿Qué universidades han tenido mayor participación en el laboratorio?
+        </h1>
+        <p>
+          Durante el periodo 2022–2025, las universidades con mayor
+          participación en el Laboratorio de Guion fueron la Universidad
+          Nacional de Colombia, la Universidad de Medellín, el ITM (Instituto
+          Tecnológico Metropolitano), y la Universidad de Antioquia. Estas
+          instituciones aportaron la mayor parte de los guionistas, lo que
+          sugiere la consolidación de sus programas de cine y comunicación como
+          carreras creativas para el audiovisual colombiano. La distribución
+          también refleja una importante descentralización geográfica, con
+          presencia de universidades tanto del Caribe como del interior del
+          país.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" data-step="2">
+      <div class="section-content">
+        <h1>¿Qué carreras académicas dominan entre los participantes?</h1>
+        <p>
+          La carrera de Cine y Televisión continúa siendo la más representada en
+          el laboratorio, seguida por Comunicación Audiovisual, Comunicación
+          Social y otras variantes como Artes Visuales y Estudios Literarios.
+          Esta diversidad apunta a un perfil interdisciplinar del guionista
+          emergente, en el que confluyen saberes técnicos, narrativos y
+          humanísticos. El guionismo, en este contexto, se presenta como un
+          espacio de convergencia entre las artes y la comunicación.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" data-step="3">
+      <div class="section-content">
+        <h1>
+          ¿En qué momento de su formación académica se integran los estudiantes
+          al laboratorio?
+        </h1>
+        <p>
+          La mayoría de los participantes se encuentran entre sexto y décimo
+          semestre, con una concentración notable en octavo y noveno semestre.
+          Esto sugiere que los estudiantes se vinculan al laboratorio cuando han
+          alcanzado un nivel académico y narrativo suficiente para desarrollar
+          propuestas sólidas. La participación de estudiantes en etapas más
+          tempranas de su carrera es menor, lo cual sugiere un interés de esta
+          población por participar en este tipo de espacios académicos y
+          creativos.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" data-step="4">
+      <div class="section-content">
+        <h1>Títulos de guiones</h1>
+        <p>ignorar este, pensé que iba a salir algo más interesante</p>
+      </div>
+    </section>
+
+    <section class="section" data-step="5">
+      <div class="section-content">
+        <h1>
+          ¿Qué géneros cinematográficos prefieren los estudiantes según su
+          universidad?
+        </h1>
+        <p>
+          El género más trabajado es el drama, ya sea en forma pura o combinado
+          con otros (drama-fantasía, drama-suspenso, drama-romance). Esta
+          preferencia se mantiene constante en todas las universidades con mayor
+          participación. Sin embargo, algunas instituciones, como el ITM,
+          presentan una inclinación particular por el thriller o el horror,
+          mientras que en la Universidad del Magdalena se observa mayor
+          experimentación con el documental y el cine social. Esto sugiere que
+          las preferencias de género están influidas tanto por los intereses
+          personales como por las líneas académicas y culturales de cada
+          universidad.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" data-step="6">
+      <div class="section-content">
+        <h1>¿Cuáles son las temáticas más frecuentes en los guiones?</h1>
+        <p>
+          Las temáticas que más se repiten en los guiones incluyen el amor, la
+          identidad, la pérdida, la redención y la soledad. Estas nociones
+          funcionan como ejes emocionales y filosóficos alrededor de los cuales
+          se construyen las historias. También aparecen, aunque en menor medida,
+          temas como violencia, migración, maternidad, conflicto generacional y
+          tradición. La narrativa estudiantil privilegia los conflictos internos
+          y relacionales, aunque no está exenta de abordar contextos sociales
+          amplios desde una perspectiva íntima.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" data-step="7">
+      <div class="section-content">
+        <h1>Temas por Universidad</h1>
+        <p>Utilizar la nube de palabras</p>
+      </div>
+    </section>
+
+    <section class="section" data-step="8">
+      <div class="section-content">
+        <h1>¿Cómo se ven los personajes?</h1>
+        <p>Mostrar algunas imagenes como el anterior</p>
+      </div>
+    </section>
+
+    <section class="section" data-step="9">
+      <div class="section-content">
+        <h1>¿Donde se desarrollan las historias?</h1>
+        <p>Dejar el mapa</p>
+      </div>
+    </section>
+
+    <section class="section" data-step="10">
+      <div class="section-content">
+        <h1>¿Que escenarios frecuentan los personajes narrados?</h1>
+        <p>Dejarlo con nube de palabras</p>
+      </div>
+    </section>
+
+    <section class="section" data-step="9">
+      <div class="section-content">
+        <h1>
+          ¿Desde qué contextos sociales se narran las historias del Laboratorio
+          de Guion?
+        </h1>
+        <p>
+          Los personajes de los guiones producidos entre 2022 y 2025 provienen
+          principalmente de contextos urbanos, aunque también se observa una
+          presencia significativa de entornos rurales y nómadas. Esta diversidad
+          en la población representada sugiere una intención de ampliar las
+          voces narrativas más allá de la ciudad, incorporando otras formas de
+          habitar y relacionarse con el territorio. Las historias ambientadas en
+          zonas rurales suelen explorar temas como la tradición, la memoria y la
+          conexión con la naturaleza, mientras que las urbanas tienden a
+          centrarse en conflictos contemporáneos, relaciones personales y
+          dinámicas sociales más aceleradas. El laboratorio, así, se posiciona
+          como un espacio donde convergen distintas realidades sociales que
+          enriquecen la creación audiovisual joven.
+        </p>
+      </div>
+    </section>
+
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script>
+      const width = window.innerWidth,
+        height = window.innerHeight,
+        labelW = 120,
+        labelH = 40;
+
+      const backgroundImages = {
+        0: "university.png",
+        1: "1.png",
+        2: "2.png",
+        3: "3.png",
+        4: "4.png",
+        5: "5.png",
+        6: "6.png",
+        7: "7.png",
+        8: "1.png",
+        9: "2.png",
+        10: "3.png",
+      };
+
+      function setBackground(step) {
+        const url = backgroundImages[step];
+        if (!url) return;
+        const overlay = document.getElementById("bgLayer");
+        overlay.style.backgroundImage = `url('${url}')`;
+        overlay.style.opacity = 1;
+        overlay.addEventListener("transitionend", function handler() {
+          document.body.style.backgroundImage = `url('${url}')`;
+          overlay.style.opacity = 0;
+          overlay.removeEventListener("transitionend", handler);
+        });
+      }
+
+      d3.csv("export.csv").then((data) => {
+        const nodes = data.map((d, i) => ({
+          ...d,
+          id: i,
+          radius: 5,
+          x: Math.random() * width,
+          y: Math.random() * height,
+        }));
+
+        const simulation = d3
+          .forceSimulation(nodes)
+          .force("charge", d3.forceManyBody().strength(-5))
+          .force(
+            "collision",
+            d3.forceCollide().radius((d) => d.radius + 1)
+          )
+          .alphaTarget(0)
+          .on("tick", ticked);
+
+        const svg = d3
+          .select("#chart")
+          .append("svg")
+          .attr("width", width)
+          .attr("height", height);
+
+        const circles = svg
+          .selectAll("circle")
+          .data(nodes)
+          .enter()
+          .append("circle")
+          .attr("r", (d) => d.radius)
+          .attr("fill", "#4db8ff")
+          .attr("stroke", "#ddd")
+          .attr("stroke-width", 1);
+
+        const tooltip = d3.select("#tooltip");
+        function addHover(sel) {
+          sel
+            .on("mouseover", (e, d) => {
+              tooltip
+                .style("opacity", 1)
+                .html(`<strong>Título:</strong> ${d.titulo}`)
+                .style("left", `${e.clientX + 10}px`)
+                .style("top", `${e.clientY + 10}px`);
+            })
+            .on("mousemove", (e) => {
+              tooltip
+                .style("left", `${e.clientX + 10}px`)
+                .style("top", `${e.clientY + 10}px`);
+            })
+            .on("mouseout", () => tooltip.style("opacity", 0));
+        }
+        addHover(circles);
+
+        function ticked() {
+          circles.attr("cx", (d) => d.x).attr("cy", (d) => d.y);
+        }
+
+        const keys = [
+          null,
+          "universidad",
+          "carrera",
+          "semestre",
+          "titulo",
+          "genero",
+          "tematica",
+          "temas",
+          "personaje",
+          "ubicacion",
+          "escena",
+          "poblacion_personaje",
+        ];
+
+        const sections = d3.selectAll(".section").nodes();
+        let currentStep = -1;
+        window.addEventListener("scroll", () => {
+          const step = sections.findIndex((sec) => {
+            const r = sec.getBoundingClientRect();
+            return r.top <= height / 2 && r.bottom >= height / 2;
+          });
+          if (step !== currentStep && step >= 0) {
+            currentStep = step;
+            setBackground(step);
+            updateClusters(step);
+          }
+        });
+
+        function updateClusters(step) {
+          svg.selectAll(".cluster-label").remove();
+          simulation.force("x", null).force("y", null);
+
+          if (step === 0) {
+            simulation
+              .force("x", d3.forceX(width / 2).strength(0.05))
+              .force("y", d3.forceY(height / 2).strength(0.05));
+          } else {
+            const key = keys[step];
+            const counts = d3
+              .rollups(
+                nodes,
+                (v) => v.length,
+                (d) => (key === "temas" ? d.temas.split(",")[0] : d[key])
+              )
+              .sort((a, b) => d3.descending(a[1], b[1]));
+
+            const topGroups = counts.slice(0, 8).map((d) => d[0]);
+            const centers = topGroups.map((g, i) => ({
+              group: g,
+              x: ((i + 1) * width) / (topGroups.length + 1),
+              y: height / 2,
+            }));
+
+            svg
+              .selectAll(".cluster-label")
+              .data(centers)
+              .enter()
+              .append("foreignObject")
+              .attr("class", "cluster-label")
+              .attr("x", (d) => d.x - labelW / 2)
+              .attr("y", (d) => d.y - labelH - 10)
+              .attr("width", labelW)
+              .attr("height", labelH)
+              .append("xhtml:div")
+              .html((d) => d.group);
+
+            simulation
+              .force(
+                "x",
+                d3
+                  .forceX((d) => {
+                    const val =
+                      key === "temas" ? d.temas.split(",")[0] : d[key];
+                    const idx = topGroups.indexOf(val);
+                    return idx >= 0
+                      ? centers[idx].x
+                      : width / 2 + (Math.random() - 0.5) * width * 0.4;
+                  })
+                  .strength((d) => {
+                    const val =
+                      key === "temas" ? d.temas.split(",")[0] : d[key];
+                    return topGroups.indexOf(val) >= 0 ? 0.2 : 0.02;
+                  })
+              )
+              .force(
+                "y",
+                d3
+                  .forceY((d) => {
+                    const val =
+                      key === "temas" ? d.temas.split(",")[0] : d[key];
+                    const idx = topGroups.indexOf(val);
+                    return idx >= 0
+                      ? centers[idx].y
+                      : height / 2 + (Math.random() - 0.5) * height * 0.4;
+                  })
+                  .strength((d) => {
+                    const val =
+                      key === "temas" ? d.temas.split(",")[0] : d[key];
+                    return topGroups.indexOf(val) >= 0 ? 0.2 : 0.02;
+                  })
+              );
+          }
+
+          simulation.alpha(1).restart();
+          addHover(circles);
+        }
+      });
+    </script>
+  </body>
+</html>

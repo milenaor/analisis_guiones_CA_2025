@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Análisis del Laboratorio de Guiones (2022–2025)</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #1a1a1a;
+        color: #f0f0f0;
+      }
+      .section {
+        position: relative;
+        height: 100vh;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+      #chart {
+        position: sticky;
+        top: 0;
+        width: 100%;
+        height: 100vh;
+        background: #111;
+        z-index: 0;
+      }
+      svg {
+        width: 100%;
+        height: 100%;
+      }
+      .tooltip {
+        position: fixed;
+        padding: 5px 10px;
+        background: rgba(255, 255, 255, 0.1);
+        color: #f0f0f0;
+        border-radius: 3px;
+        pointer-events: none;
+        font-size: 12px;
+        opacity: 0;
+        transition: opacity 0.2s;
+        white-space: nowrap;
+        z-index: 10;
+      }
+      .section-content {
+        position: relative;
+        z-index: 1;
+        background: rgba(0, 0, 0, 0.7);
+        padding: 20px;
+        max-width: 600px;
+        border-radius: 4px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+        pointer-events: none;
+      }
+      .section-content h1,
+      .section-content p {
+        pointer-events: auto;
+        margin: 0 0 10px;
+        color: #f0f0f0;
+      }
+      .cluster-label div {
+        background: rgba(0, 0, 0, 0.8);
+        color: #f0f0f0;
+      }
+      circle {
+        fill: #4db8ff;
+        stroke: #ddd;
+        stroke-width: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="chart"></div>
+    <div class="tooltip" id="tooltip"></div>
+
+    <!-- Scroll sections -->
+    <section class="section" data-step="0">
+      <div class="section-content">
+        <h1>All Students Scattered</h1>
+        <p>Scatter of all student entries.</p>
+      </div>
+    </section>
+    <section class="section" data-step="1">
+      <div class="section-content">
+        <h1>Cluster by University</h1>
+        <p>Grouped by each university (top 8, rest scattered).</p>
+      </div>
+    </section>
+    <section class="section" data-step="2">
+      <div class="section-content">
+        <h1>Cluster by Career</h1>
+        <p>Grouped by each career (top 8, rest scattered).</p>
+      </div>
+    </section>
+    <section class="section" data-step="3">
+      <div class="section-content">
+        <h1>Cluster by Semester</h1>
+        <p>Grouped by each semester (top 8, rest scattered).</p>
+      </div>
+    </section>
+    <section class="section" data-step="4">
+      <div class="section-content">
+        <h1>Cluster by Género</h1>
+        <p>Grouped by each género (top 8, rest scattered).</p>
+      </div>
+    </section>
+    <section class="section" data-step="5">
+      <div class="section-content">
+        <h1>Cluster by Temática</h1>
+        <p>Grouped by each temática (top 8, rest scattered).</p>
+      </div>
+    </section>
+    <section class="section" data-step="6">
+      <div class="section-content">
+        <h1>¿De qué temas hablan los perosnajes?</h1>
+        <p>Temas principales (top 8).</p>
+      </div>
+    </section>
+    <section class="section" data-step="7">
+      <div class="section-content">
+        <h1>¿En donde están ubicados los personajes?</h1>
+        <p>Ubicación (top 8).</p>
+      </div>
+    </section>
+    <section class="section" data-step="8">
+      <div class="section-content">
+        <h1>¿Cuaés son los escenarios que imaginaan los personajes?</h1>
+        <p>Escenarios del personaje (top 8).</p>
+      </div>
+    </section>
+    <section class="section" data-step="9">
+      <div class="section-content">
+        <h1>¿Qué tipo de población son los personajes?</h1>
+        <p>Población del personaje (top 8).</p>
+      </div>
+    </section>
+
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script>
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      const labelWidth = 120,
+        labelHeight = 40;
+
+      const svg = d3
+        .select("#chart")
+        .append("svg")
+        .attr("width", width)
+        .attr("height", height);
+      const tooltip = d3.select("#tooltip");
+
+      d3.csv("export.csv").then((data) => {
+        const nodes = data.map((d, i) => ({
+          ...d,
+          id: i,
+          radius: 5,
+          x: Math.random() * width,
+          y: Math.random() * height,
+        }));
+
+        const simulation = d3
+          .forceSimulation(nodes)
+          .force("charge", d3.forceManyBody().strength(-5))
+          .force(
+            "collision",
+            d3.forceCollide().radius((d) => d.radius + 1)
+          )
+          .alphaTarget(0)
+          .on("tick", ticked);
+
+        const circles = svg
+          .selectAll("circle")
+          .data(nodes)
+          .enter()
+          .append("circle")
+          .attr("r", (d) => d.radius)
+          .attr("fill", "#4db8ff")
+          .attr("stroke", "#ddd")
+          .attr("stroke-width", 1);
+
+        function addHover(sel) {
+          sel
+            .on("mouseover", (e, d) => {
+              tooltip
+                .style("opacity", 1)
+                .html(`<strong>Título:</strong> ${d.titulo}`)
+                .style("left", `${e.clientX + 10}px`)
+                .style("top", `${e.clientY + 10}px`);
+            })
+            .on("mousemove", (e) => {
+              tooltip
+                .style("left", `${e.clientX + 10}px`)
+                .style("top", `${e.clientY + 10}px`);
+            })
+            .on("mouseout", () => tooltip.style("opacity", 0));
+        }
+        addHover(circles);
+
+        function ticked() {
+          circles.attr("cx", (d) => d.x).attr("cy", (d) => d.y);
+        }
+
+        const sections = d3.selectAll(".section");
+        let currentStep = -1;
+        window.addEventListener("scroll", () => {
+          const step = sections.nodes().findIndex((sec) => {
+            const r = sec.getBoundingClientRect();
+            return r.top <= height / 2 && r.bottom >= height / 2;
+          });
+          if (step !== currentStep) {
+            currentStep = step;
+            updateClusters(step);
+          }
+        });
+
+        function updateClusters(step) {
+          svg.selectAll(".cluster-label").remove();
+          simulation.force("x", null).force("y", null);
+
+          if (step === 0) {
+            simulation
+              .force("x", d3.forceX(width / 2).strength(0.05))
+              .force("y", d3.forceY(height / 2).strength(0.05));
+          } else {
+            const keys = [
+              null,
+              "universidad",
+              "carrera",
+              "semestre",
+              "genero",
+              "tematica",
+              "temas",
+              "ubicacion",
+              "escena",
+              "poblacion_personaje",
+            ];
+            const key = keys[step];
+            const counts = d3
+              .rollups(
+                nodes,
+                (v) => v.length,
+                (d) => (key === "temas" ? d.temas.split(",")[0] : d[key])
+              )
+              .sort((a, b) => d3.descending(a[1], b[1]));
+            const topGroups = counts.slice(0, 8).map((d) => d[0]);
+            const centers = topGroups.map((g, i) => ({
+              group: g,
+              x: ((i + 1) * width) / (topGroups.length + 1),
+              y: height / 2,
+            }));
+
+            svg
+              .selectAll(".cluster-label")
+              .data(centers)
+              .enter()
+              .append("foreignObject")
+              .attr("class", "cluster-label")
+              .attr("x", (d) => d.x - labelWidth / 2)
+              .attr("y", (d) => d.y - labelHeight - 10)
+              .attr("width", labelWidth)
+              .attr("height", labelHeight)
+              .append("xhtml:div")
+              .style("width", labelWidth + "px")
+              .style("height", labelHeight + "px")
+              .style("background", "rgba(0,0,0,0.8)")
+              .style("color", "#f0f0f0")
+              .style("border-radius", "4px")
+              .style("padding", "4px")
+              .style("font-size", "12px")
+              .style("box-sizing", "border-box")
+              .style("text-align", "center")
+              .style("overflow-wrap", "break-word")
+              .html((d) => d.group);
+
+            simulation.force(
+              "x",
+              d3
+                .forceX((d) => {
+                  const val = key === "temas" ? d.temas.split(",")[0] : d[key];
+                  const idx = topGroups.indexOf(val);
+                  return idx >= 0
+                    ? centers[idx].x
+                    : width / 2 + (Math.random() - 0.5) * width * 0.4;
+                })
+                .strength((d) => {
+                  const val = key === "temas" ? d.temas.split(",")[0] : d[key];
+                  return topGroups.indexOf(val) >= 0 ? 0.2 : 0.02;
+                })
+            );
+
+            simulation.force(
+              "y",
+              d3
+                .forceY((d) => {
+                  const val = key === "temas" ? d.temas.split(",")[0] : d[key];
+                  const idx = topGroups.indexOf(val);
+                  return idx >= 0
+                    ? centers[idx].y
+                    : height / 2 + (Math.random() - 0.5) * height * 0.4;
+                })
+                .strength((d) => {
+                  const val = key === "temas" ? d.temas.split(",")[0] : d[key];
+                  return topGroups.indexOf(val) >= 0 ? 0.2 : 0.02;
+                })
+            );
+          }
+
+          simulation.alpha(1).restart();
+          addHover(circles);
+        }
+      });
+    </script>
+  </body>
+</html>
